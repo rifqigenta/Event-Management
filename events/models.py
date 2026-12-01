@@ -44,12 +44,12 @@ class Event(models.Model):
     def clean(self):
         if self.start_date and self.end_date and self.end_date <= self.start_date:
             raise ValidationError(
-                {"end_date": "Tanggal selesai harus setelah tanggal mulai."}
+                {"end_date": "The end date must be later than the start date."}
             )
         if self.pk and self.capacity is not None:
             if self.capacity < self.registered_count:
                 raise ValidationError(
-                    {"capacity": "Kapasitas tidak boleh kurang dari jumlah peserta yang sudah terdaftar."}
+                    {"capacity": "The capacity must not be less than the number of participants already registered."}
                 )
 
 
@@ -105,16 +105,16 @@ class Session(models.Model):
 
     def clean(self):
         if self.start_time and self.end_time and self.end_time <= self.start_time:
-            raise ValidationError({"end_time": "Waktu selesai harus setelah waktu mulai."})
+            raise ValidationError({"end_time": "The end time must be later than the start time."})
 
         if not (self.event_id and self.track_id and self.start_time and self.end_time):
             return
 
         if self.track.event_id != self.event_id:
-            raise ValidationError({"track": "Track harus milik event yang sama dengan session."})
+            raise ValidationError({"track": "The track must belong to the same event as the session."})
 
         if self.start_time < self.event.start_date or self.end_time > self.event.end_date:
-            raise ValidationError("Waktu session harus berada di dalam rentang waktu event.")
+            raise ValidationError("The session time must fall within the event's start and end times.")
 
         overlapping = Session.objects.filter(
             start_time__lt=self.end_time, end_time__gt=self.start_time
@@ -122,11 +122,11 @@ class Session(models.Model):
 
         if overlapping.filter(track_id=self.track_id).exists():
             raise ValidationError(
-                {"start_time": "Jadwal bentrok dengan session lain di track yang sama."}
+                {"start_time": "The schedule conflicts with another session on the same track."}
             )
         if self.speaker_id and overlapping.filter(speaker_id=self.speaker_id).exists():
             raise ValidationError(
-                {"speaker": "Speaker sudah mengisi session lain pada waktu yang sama."}
+                {"speaker": "The speaker is already assigned to another session at the same time."}
             )
 
 
@@ -153,4 +153,4 @@ class Registration(models.Model):
     def clean(self):
         if self._state.adding and self.event_id:
             if self.event.registrations.count() >= self.event.capacity:
-                raise ValidationError("Kapasitas event sudah penuh.")
+                raise ValidationError("The event has reached its maximum capacity.")
