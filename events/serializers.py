@@ -31,10 +31,10 @@ class EventSerializer(serializers.ModelSerializer):
         count = getattr(obj, "num_registrations", None)
         return obj.registered_count if count is None else count
 
-    def get_registered_count(self, obj):
+    def get_registered_count(self, obj) -> int:
         return self._registered(obj)
 
-    def get_available_seats(self, obj):
+    def get_available_seats(self, obj) -> int:
         return max(obj.capacity - self._registered(obj), 0)
 
     def validate_capacity(self, value):
