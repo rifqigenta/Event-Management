@@ -1,12 +1,17 @@
 from django.db.models import Count, ProtectedError, RestrictedError
-from rest_framework import status, viewsets
+from rest_framework import mixins, status, viewsets
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Event, Session, Speaker, Track
-from .permissions import IsEventOwnerOrStaffOrReadOnly, IsStaffOrReadOnly
+from .models import Event, Registration, Session, Speaker, Track
+from .permissions import (
+    IsEventOwnerOrStaffOrReadOnly,
+    IsRegistrationOwnerOrStaff,
+    IsStaffOrReadOnly,
+)
 from .serializers import (
     EventSerializer,
+    RegistrationSerializer,
     SessionSerializer,
     SpeakerSerializer,
     TrackSerializer,
@@ -78,3 +83,20 @@ class SessionViewSet(viewsets.ModelViewSet):
     filterset_fields = ["event", "track", "speaker"]
     search_fields = ["title", "description"]
     ordering_fields = ["start_time", "title"]
+    
+class RegistrationViewSet(
+    mixins.CreateModelMixin,
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.DestroyModelMixin,
+    viewsets.GenericViewSet,
+):
+    serializer_class = RegistrationSerializer
+    permission_classes = [IsRegistrationOwnerOrStaff]
+    filterset_fields = ["event", "attendee"]
+    ordering_fields = ["registered_at"]
+
+    def get_queryset(self):
+        qs = Registration.objects.select_related("event", "attendee")
+        user = self.request.user
+        return qs if user.is_staff else qs.filter(attendee=user)

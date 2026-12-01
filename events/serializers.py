@@ -1,7 +1,8 @@
+from django.db import IntegrityError, transaction
 from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
 
-from .models import Event, Session, Speaker, Track
+from .models import Event, Registration, Session, Speaker, Track
 
 
 class EventSerializer(serializers.ModelSerializer):
@@ -113,3 +114,39 @@ class SessionSerializer(EventOwnershipMixin, serializers.ModelSerializer):
         candidate.pk = self.instance.pk if self.instance else None
         candidate.clean()
         return attrs
+      
+class RegistrationSerializer(serializers.ModelSerializer):
+    event_title = serializers.CharField(source="event.title", read_only=True)
+    attendee_username = serializers.CharField(source="attendee.username", read_only=True)
+
+    class Meta:
+        model = Registration
+        fields = [
+            "id", "event", "event_title",
+            "attendee", "attendee_username", "registered_at",
+        ]
+        read_only_fields = ["id", "attendee", "registered_at"]
+        validators = []
+
+    def create(self, validated_data):
+        user = self.context["request"].user
+        event_id = validated_data["event"].pk
+
+        with transaction.atomic():
+            event = Event.objects.select_for_update().get(pk=event_id)
+
+            if Registration.objects.filter(event=event, attendee=user).exists():
+                raise serializers.ValidationError(
+                    {"event": ["You are already registered for this event."]}
+                )
+            if event.registrations.count() >= event.capacity:
+                raise serializers.ValidationError(
+                    {"event": ["The event is already at full capacity."]}
+                )
+            try:
+                return Registration.objects.create(event=event, attendee=user)
+            except IntegrityError:
+                # Pengaman terakhir: unique constraint di database
+                raise serializers.ValidationError(
+                    {"event": ["You are already registered for this event."]}
+                )
