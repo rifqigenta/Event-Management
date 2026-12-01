@@ -84,7 +84,7 @@ class Speaker(models.Model):
 
 class Session(models.Model):
     event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="sessions")
-    track = models.ForeignKey(Track, on_delete=models.PROTECT, related_name="sessions")
+    track = models.ForeignKey(Track, on_delete=models.RESTRICT, related_name="sessions")
     speaker = models.ForeignKey(Speaker, on_delete=models.PROTECT, related_name="sessions")
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True)
