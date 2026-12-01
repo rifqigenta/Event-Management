@@ -2,10 +2,13 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
-from .views import EventViewSet, MeView
+from .views import EventViewSet, MeView, SessionViewSet, SpeakerViewSet, TrackViewSet
 
 router = DefaultRouter()
 router.register("events", EventViewSet, basename="event")
+router.register("tracks", TrackViewSet, basename="track")
+router.register("speakers", SpeakerViewSet, basename="speaker")
+router.register("sessions", SessionViewSet, basename="session")
 
 urlpatterns = [
     path("auth/token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),

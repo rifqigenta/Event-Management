@@ -1,6 +1,7 @@
 from rest_framework import serializers
+from rest_framework.exceptions import PermissionDenied
 
-from .models import Event
+from .models import Event, Session, Speaker, Track
 
 
 class EventSerializer(serializers.ModelSerializer):
@@ -51,4 +52,64 @@ class EventSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {"end_date": "The end date must be later than the start date."}
             )
+        return attrs
+      
+class EventOwnershipMixin:
+    """POST: only staff and event owner can add data."""
+
+    def _check_event_access(self, event):
+        user = self.context["request"].user
+        if not (user.is_staff or event.created_by_id == user.id):
+            raise PermissionDenied("You are not the owner of this event.")
+
+    def _check_event_unchanged(self, attrs):
+        event = attrs.get("event")
+        if self.instance and event and event != self.instance.event:
+            raise serializers.ValidationError({"event": "This event cannot be modified."})
+
+
+class TrackSerializer(EventOwnershipMixin, serializers.ModelSerializer):
+    class Meta:
+        model = Track
+        fields = ["id", "event", "name", "description"]
+
+    def validate(self, attrs):
+        self._check_event_unchanged(attrs)
+        if not self.instance:
+            self._check_event_access(attrs["event"])
+        return attrs
+
+
+class SpeakerSerializer(serializers.ModelSerializer):
+    sessions = serializers.PrimaryKeyRelatedField(many=True, read_only=True)
+
+    class Meta:
+        model = Speaker
+        fields = ["id", "name", "bio", "email", "sessions"]
+
+    def validate_email(self, value):
+        return value or None
+
+
+class SessionSerializer(EventOwnershipMixin, serializers.ModelSerializer):
+    track_name = serializers.CharField(source="track.name", read_only=True)
+    speaker_name = serializers.CharField(source="speaker.name", read_only=True)
+
+    class Meta:
+        model = Session
+        fields = [
+            "id", "event", "track", "track_name", "speaker", "speaker_name",
+            "title", "description", "start_time", "end_time",
+        ]
+
+    def validate(self, attrs):
+        self._check_event_unchanged(attrs)
+        if not self.instance:
+            self._check_event_access(attrs["event"])
+
+        fields = ["event", "track", "speaker", "title", "description", "start_time", "end_time"]
+        data = {f: attrs.get(f, getattr(self.instance, f, None)) for f in fields}
+        candidate = Session(**data)
+        candidate.pk = self.instance.pk if self.instance else None
+        candidate.clean()
         return attrs
