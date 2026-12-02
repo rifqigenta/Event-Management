@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Event Management{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style type="text/tailwindcss">
+      @layer components {
+        .field input,
+        .field select,
+        .field textarea {
+          @apply w-full rounded border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500;
+        }
+        .btn {
+          @apply inline-block rounded bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700;
+        }
+        .btn-secondary {
+          @apply inline-block rounded border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100;
+        }
+        .btn-danger {
+          @apply inline-block rounded bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700;
+        }
+      }
+    </style>
+  </head>
+  <body class="flex min-h-screen flex-col bg-gray-50 text-gray-800">
+    <nav class="border-b bg-white">
+      <div class="container mx-auto flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+        <a href="{% url 'event_list' %}" class="text-lg font-bold text-indigo-600">Event Management</a>
+        <div class="flex items-center gap-3 text-sm">
+          {% if user.is_authenticated %}
+          <span class="text-gray-600">{{ user.username }}</span>
+          {% if user.is_staff %}
+          <a href="{% url 'admin:index' %}" class="text-indigo-600 hover:underline">Admin</a>
+          {% endif %}
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="text-gray-600 hover:underline">Keluar</button>
+          </form>
+          {% else %}
+          <a href="{% url 'login' %}" class="text-indigo-600 hover:underline">Masuk</a>
+          {% endif %}
+        </div>
+      </div>
+    </nav>
+
+    {% include "components/messages.html" %}
+
+    <main class="container mx-auto flex-1 px-4 py-6">{% block content %}{% endblock %}</main>
+
+    <footer class="border-t bg-white py-4 text-center text-xs text-gray-500">Event Management App</footer>
+  </body>
+</html>

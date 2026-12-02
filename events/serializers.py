@@ -1,9 +1,8 @@
-from django.db import IntegrityError, transaction
 from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
 
 from .models import Event, Registration, Session, Speaker, Track
-
+from .services import RegistrationError, register_attendee
 
 class EventSerializer(serializers.ModelSerializer):
     registered_count = serializers.SerializerMethodField()
@@ -130,23 +129,7 @@ class RegistrationSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         user = self.context["request"].user
-        event_id = validated_data["event"].pk
-
-        with transaction.atomic():
-            event = Event.objects.select_for_update().get(pk=event_id)
-
-            if Registration.objects.filter(event=event, attendee=user).exists():
-                raise serializers.ValidationError(
-                    {"event": ["You are already registered for this event."]}
-                )
-            if event.registrations.count() >= event.capacity:
-                raise serializers.ValidationError(
-                    {"event": ["The event is already at full capacity."]}
-                )
-            try:
-                return Registration.objects.create(event=event, attendee=user)
-            except IntegrityError:
-                # Pengaman terakhir: unique constraint di database
-                raise serializers.ValidationError(
-                    {"event": ["You are already registered for this event."]}
-                )
+        try:
+            return register_attendee(validated_data["event"].pk, user)
+        except RegistrationError as exc:
+            raise serializers.ValidationError({"event": [str(exc)]})

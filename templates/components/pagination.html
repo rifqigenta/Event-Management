@@ -1,0 +1,11 @@
+{% if page.has_other_pages %}
+<nav class="mt-6 flex items-center justify-center gap-4 text-sm">
+  {% if page.has_previous %}
+  <a class="btn-secondary" href="?page={{ page.previous_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}">Sebelumnya</a>
+  {% endif %}
+  <span class="text-gray-600">Halaman {{ page.number }} dari {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}
+  <a class="btn-secondary" href="?page={{ page.next_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}">Berikutnya</a>
+  {% endif %}
+</nav>
+{% endif %}

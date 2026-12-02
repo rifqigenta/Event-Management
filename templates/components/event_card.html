@@ -1,0 +1,7 @@
+<div class="flex flex-col rounded-lg border bg-white p-4 shadow-sm">
+  <h2 class="text-lg font-semibold">{{ event.title }}</h2>
+  <p class="mt-1 text-sm text-gray-600">{{ event.venue }}</p>
+  <p class="text-sm text-gray-600">{{ event.start_date|date:"d M Y, H:i" }} – {{ event.end_date|date:"d M Y, H:i" }}</p>
+  <p class="mt-2 text-sm">Kapasitas: <strong>{{ event.num_registrations }} / {{ event.capacity }}</strong></p>
+  <a href="{% url 'event_detail' event.pk %}" class="btn mt-4 text-center">Lihat detail</a>
+</div>

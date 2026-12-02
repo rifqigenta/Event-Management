@@ -1,0 +1,19 @@
+{% extends "base.html" %} {% block title %}Masuk{% endblock %} {% block content %}
+<div class="mx-auto max-w-sm rounded-lg border bg-white p-6 shadow-sm">
+  <h1 class="mb-4 text-xl font-semibold">Masuk</h1>
+  <form method="post" novalidate class="space-y-4">
+    {% csrf_token %} {% if form.non_field_errors %}
+    <div class="rounded bg-red-100 px-3 py-2 text-sm text-red-800">{{ form.non_field_errors.0 }}</div>
+    {% endif %} {% for field in form %}
+    <div class="field">
+      <label for="{{ field.id_for_label }}" class="mb-1 block text-sm font-medium">{{ field.label }}</label>
+      {{ field }} {% for error in field.errors %}
+      <p class="mt-1 text-xs text-red-600">{{ error }}</p>
+      {% endfor %}
+    </div>
+    {% endfor %}
+    <input type="hidden" name="next" value="{{ next }}" />
+    <button type="submit" class="btn w-full">Masuk</button>
+  </form>
+</div>
+{% endblock %}
