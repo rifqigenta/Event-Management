@@ -33,14 +33,14 @@ class WebTests(TestCase):
     def test_register_success(self):
         self.client.force_login(self.user)
         response = self.client.post(self.register_url, follow=True)
-        self.assertContains(response, "Pendaftaran berhasil")
+        self.assertContains(response, "Registration successful")
         self.assertTrue(Registration.objects.filter(event=self.event, attendee=self.user).exists())
 
     def test_duplicate_registration_shows_error(self):
         self.client.force_login(self.user)
         self.client.post(self.register_url)
         response = self.client.post(self.register_url, follow=True)
-        self.assertContains(response, "sudah terdaftar")
+        self.assertContains(response, "already registered")
         self.assertEqual(Registration.objects.count(), 1)
 
     def test_full_event_shows_error(self):
@@ -48,7 +48,7 @@ class WebTests(TestCase):
         self.client.post(self.register_url)
         self.client.force_login(self.other)
         response = self.client.post(self.register_url, follow=True)
-        self.assertContains(response, "penuh")
+        self.assertContains(response, "full")
         self.assertEqual(Registration.objects.count(), 1)
 
     def test_cancel_registration(self):
@@ -56,7 +56,7 @@ class WebTests(TestCase):
         self.client.post(self.register_url)
         reg = Registration.objects.get()
         response = self.client.post(f"/registrations/{reg.id}/cancel/", follow=True)
-        self.assertContains(response, "dibatalkan")
+        self.assertContains(response, "canceled")
         self.assertEqual(Registration.objects.count(), 0)
 
     def test_cannot_cancel_other_users_registration(self):

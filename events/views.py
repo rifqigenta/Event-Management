@@ -63,7 +63,7 @@ class MeView(APIView):
                 request_only=True,
                 value={
                     "title": "PyCon Indonesia",
-                    "description": "Konferensi Python",
+                    "description": "Python conference",
                     "venue": "JCC Jakarta",
                     "start_date": "2026-12-10T09:00:00+07:00",
                     "end_date": "2026-12-10T17:00:00+07:00",
@@ -78,7 +78,7 @@ class MeView(APIView):
 class EventViewSet(viewsets.ModelViewSet):
     serializer_class = EventSerializer
     permission_classes = [IsEventOwnerOrStaffOrReadOnly]
-    queryset = Event.objects.annotate(num_registrations=Count("registrations"))
+    queryset = Event.objects.annotate(num_registrations=Count("registrations")).order_by("start_date", "id")
     search_fields = ["title", "venue", "description"]
     ordering_fields = ["start_date", "title", "capacity", "created_at"]
     filterset_fields = {
@@ -172,7 +172,7 @@ class SessionViewSet(viewsets.ModelViewSet):
 @extend_schema_view(
     create=extend_schema(
         summary="Register for the event (on behalf of the currently logged-in user).",
-        examples=[OpenApiExample("Contoh", request_only=True, value={"event": 1})],
+        examples=[OpenApiExample("Example", request_only=True, value={"event": 1})],
     ),
     list=extend_schema(summary="List registrations (regular users can only view their own registrations)."),
     destroy=extend_schema(summary="Cancel registration (release the reserved slot)."),

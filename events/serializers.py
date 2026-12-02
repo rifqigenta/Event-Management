@@ -38,7 +38,7 @@ class EventSerializer(serializers.ModelSerializer):
 
     def validate_capacity(self, value):
         if value < 1:
-            raise serializers.ValidationError("Kapasitas minimal 1.")
+            raise serializers.ValidationError("Capacity must be at least 1.")
         if self.instance and value < self.instance.registrations.count():
             raise serializers.ValidationError(
                 "The capacity must not be less than the number of participants already registered."

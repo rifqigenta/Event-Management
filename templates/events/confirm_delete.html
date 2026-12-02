@@ -1,0 +1,10 @@
+{% extends "base.html" %} {% block title %}Delete Confirmation{% endblock %} {% block content %}
+<div class="mx-auto max-w-md rounded-lg border bg-white p-6 text-center shadow-sm">
+  <p class="mb-4">{{ message }}</p>
+  <form method="post" class="flex justify-center gap-2">
+    {% csrf_token %}
+    <button type="submit" class="btn-danger">Yes, Delete</button>
+    <a href="{{ cancel_url }}" class="btn-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

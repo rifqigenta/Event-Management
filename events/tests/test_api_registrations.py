@@ -29,7 +29,7 @@ class RegistrationApiTests(TestCase):
         self.register(self.u1)
         response = self.register(self.u1)
         self.assertEqual(response.status_code, 400)
-        self.assertIn("sudah terdaftar", str(response.data["event"][0]))
+        self.assertIn("already registered", str(response.data["event"][0]))
         self.assertEqual(Registration.objects.count(), 1)
 
     def test_full_event_rejected(self):
@@ -37,7 +37,7 @@ class RegistrationApiTests(TestCase):
         self.assertEqual(self.register(self.u1, small).status_code, 201)
         response = self.register(self.u2, small)
         self.assertEqual(response.status_code, 400)
-        self.assertIn("penuh", str(response.data["event"][0]))
+        self.assertIn("full", str(response.data["event"][0]))
         self.assertEqual(small.registrations.count(), 1)
 
     def test_cancel_frees_seat(self):

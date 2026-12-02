@@ -1,14 +1,17 @@
-{% extends "base.html" %} {% block title %}Daftar Event{% endblock %} {% block content %}
+{% extends "base.html" %} {% block title %}Event List{% endblock %} {% block content %}
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-  <h1 class="text-2xl font-bold">Daftar Event</h1>
-  <form method="get" class="flex gap-2">
-    <input type="text" name="q" value="{{ q }}" placeholder="Cari judul atau venue" class="rounded border border-gray-300 px-3 py-2 text-sm" />
-    <button type="submit" class="btn">Cari</button>
-  </form>
+  <h1 class="text-2xl font-bold">Event List</h1>
+  <div class="flex flex-wrap items-center gap-2">
+    <form method="get" class="flex gap-2">
+      <input type="text" name="q" value="{{ q }}" placeholder="Cari judul atau venue" class="rounded border border-gray-300 px-3 py-2 text-sm" />
+      <button type="submit" class="btn">Cari</button>
+    </form>
+    <a href="{% url 'event_create' %}" class="btn-secondary">+ Create event</a>
+  </div>
 </div>
 
 {% if page.object_list %}
 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{% for event in page %} {% include "components/event_card.html" %} {% endfor %}</div>
 {% include "components/pagination.html" %} {% else %}
-<div class="rounded-lg border border-dashed bg-white p-10 text-center text-gray-500">{% if q %}Tidak ada event yang cocok dengan "{{ q }}".{% else %}Belum ada event.{% endif %}</div>
+<div class="rounded-lg border border-dashed bg-white p-10 text-center text-gray-500">{% if q %}No events match "{{ q }}."{% else %}No events yet.{% endif %}</div>
 {% endif %} {% endblock %}

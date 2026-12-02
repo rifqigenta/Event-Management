@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 from pathlib import Path
 from decouple import config, Csv
 from datetime import timedelta
+import sys
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -155,9 +156,9 @@ SIMPLE_JWT = {
 SPECTACULAR_SETTINGS = {
     "TITLE": "Event Management API",
     "DESCRIPTION": (
-        "API untuk mengelola event, track, speaker, session, dan registrasi attendee.\n\n"
-        "**Cara autentikasi:** login di `POST /api/v1/auth/token/`, lalu klik tombol "
-        "**Authorize** dan tempel nilai `access` (tanpa kata `Bearer`)."
+        "API for managing events, tracks, speakers, sessions, and attendee registrations.\n\n"
+        "**Authentication:** log in at `POST /api/v1/auth/token/`, then click "
+        "**Authorize** and paste the `access` value (without the word `Bearer`)."
     ),
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
@@ -171,3 +172,6 @@ SPECTACULAR_SETTINGS = {
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "event_list"
 LOGOUT_REDIRECT_URL = "login"
+
+if "test" in sys.argv:
+    PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]

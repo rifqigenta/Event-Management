@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -36,10 +36,10 @@
           {% endif %}
           <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}
-            <button type="submit" class="text-gray-600 hover:underline">Keluar</button>
+            <button type="submit" class="text-gray-600 hover:underline">Logout</button>
           </form>
           {% else %}
-          <a href="{% url 'login' %}" class="text-indigo-600 hover:underline">Masuk</a>
+          <a href="{% url 'login' %}" class="text-indigo-600 hover:underline">Login</a>
           {% endif %}
         </div>
       </div>

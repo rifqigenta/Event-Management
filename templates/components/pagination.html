@@ -3,7 +3,7 @@
   {% if page.has_previous %}
   <a class="btn-secondary" href="?page={{ page.previous_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}">Sebelumnya</a>
   {% endif %}
-  <span class="text-gray-600">Halaman {{ page.number }} dari {{ page.paginator.num_pages }}</span>
+  <span class="text-gray-600">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
   {% if page.has_next %}
   <a class="btn-secondary" href="?page={{ page.next_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}">Berikutnya</a>
   {% endif %}

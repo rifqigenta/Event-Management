@@ -4,22 +4,24 @@ from .models import Event, Registration
 
 
 class RegistrationError(Exception):
-    """Registrasi ditolak (duplikat atau kapasitas penuh)."""
-
+    """Raised when registration is rejected due to a duplicate entry or full capacity."""
 
 def register_attendee(event_id, user):
-    """Satu-satunya tempat logika registrasi. Dipakai oleh API dan halaman web.
+    """The single source of truth for registration logic, shared by the API and web views.
 
-    Raise Event.DoesNotExist jika event tidak ada, RegistrationError jika ditolak.
+    Raises Event.DoesNotExist if the event does not exist,
+    or RegistrationError if registration is rejected.
     """
     with transaction.atomic():
         event = Event.objects.select_for_update().get(pk=event_id)
 
         if Registration.objects.filter(event=event, attendee=user).exists():
-            raise RegistrationError("Anda sudah terdaftar di event ini.")
+            raise RegistrationError("You are already registered for this event.")
+
         if event.registrations.count() >= event.capacity:
-            raise RegistrationError("Kapasitas event sudah penuh.")
+            raise RegistrationError("This event is already full.")
+
         try:
             return Registration.objects.create(event=event, attendee=user)
         except IntegrityError:
-            raise RegistrationError("Anda sudah terdaftar di event ini.")
+            raise RegistrationError("You are already registered for this event.")
