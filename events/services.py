@@ -1,7 +1,9 @@
 from django.db import IntegrityError, transaction
 
 from .models import Event, Registration
+import logging
 
+logger = logging.getLogger(__name__)
 
 class RegistrationError(Exception):
     """Raised when registration is rejected due to a duplicate entry or full capacity."""
@@ -22,6 +24,8 @@ def register_attendee(event_id, user):
             raise RegistrationError("This event is already full.")
 
         try:
-            return Registration.objects.create(event=event, attendee=user)
+            registration = Registration.objects.create(event=event, attendee=user)
+            logger.info("User %s registered for event %s", user.pk, event.pk)
+            return registration
         except IntegrityError:
             raise RegistrationError("You are already registered for this event.")
