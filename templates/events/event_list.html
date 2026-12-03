@@ -1,6 +1,9 @@
 {% extends "base.html" %} {% block title %}Event List{% endblock %} {% block content %}
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-  <h1 class="text-2xl font-bold">Event List</h1>
+  <div>
+    <h1 class="text-3xl font-bold">Events</h1>
+    <p class="text-sm text-gray-500">Browse and register for upcoming events.</p>
+  </div>
   <div class="flex flex-wrap items-center gap-2">
     <form method="get" class="flex gap-2">
       <input type="text" name="q" value="{{ q }}" placeholder="Cari judul atau venue" class="rounded border border-gray-300 px-3 py-2 text-sm" />

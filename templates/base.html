@@ -4,42 +4,50 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{% block title %}Event Management{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = { theme: { extend: { fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"] } } } };
+    </script>
     <style type="text/tailwindcss">
       @layer components {
         .field input,
         .field select,
         .field textarea {
-          @apply w-full rounded border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500;
+          @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-200;
         }
         .btn {
-          @apply inline-block rounded bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700;
+          @apply inline-block rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:from-violet-700 hover:to-indigo-700;
         }
         .btn-secondary {
-          @apply inline-block rounded border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100;
+          @apply inline-block rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100;
         }
         .btn-danger {
-          @apply inline-block rounded bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700;
+          @apply inline-block rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-700;
         }
       }
     </style>
   </head>
-  <body class="flex min-h-screen flex-col bg-gray-50 text-gray-800">
-    <nav class="border-b bg-white">
+  <body class="flex min-h-screen flex-col bg-slate-100 font-sans text-slate-800">
+    <nav class="sticky top-0 z-10 border-b border-slate-200 bg-white/80 backdrop-blur">
       <div class="container mx-auto flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-        <a href="{% url 'event_list' %}" class="text-lg font-bold text-indigo-600">Event Management</a>
+        <a href="{% url 'event_list' %}" class="flex items-center gap-2 text-lg font-extrabold">
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-600 to-indigo-600 text-white">E</span>
+          <span>Event<span class="text-violet-600">Hub</span></span>
+        </a>
         <div class="flex items-center gap-3 text-sm">
           {% if user.is_authenticated %}
-          <span class="text-gray-600">{{ user.username }}</span>
+          <span class="rounded-full bg-slate-100 px-3 py-1 font-medium text-slate-600">{{ user.username }}</span>
           {% if user.is_staff %}
-          <a href="{% url 'admin:index' %}" class="text-indigo-600 hover:underline">Admin</a>
+          <a href="{% url 'admin:index' %}" class="font-medium text-violet-600 hover:underline">Admin</a>
           {% endif %}
           <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}
-            <button type="submit" class="text-gray-600 hover:underline">Logout</button>
+            <button type="submit" class="font-medium text-slate-500 hover:text-slate-800">Logout</button>
           </form>
           {% else %}
-          <a href="{% url 'login' %}" class="text-indigo-600 hover:underline">Login</a>
+          <a href="{% url 'login' %}" class="font-medium text-violet-600 hover:underline">Login</a>
           {% endif %}
         </div>
       </div>
@@ -49,6 +57,6 @@
 
     <main class="container mx-auto flex-1 px-4 py-6">{% block content %}{% endblock %}</main>
 
-    <footer class="border-t bg-white py-4 text-center text-xs text-gray-500">Event Management App</footer>
+    <footer class="py-6 text-center text-xs text-slate-400">Event Management App</footer>
   </body>
 </html>
